@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Gestión Taller</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>🔐 Login</h1>
+
+        <!-- Mensaje de error/éxito -->
+        <div id="mensaje" class="mensaje" style="display:none;"></div>
+
+        <!-- Formulario de login -->
+        <form id="formLogin">
+            <label for="login">Email:</label>
+            <input type="text" id="login" name="login" placeholder="Tu email" required>
+
+            <label for="passwd">Contraseña:</label>
+            <input type="password" id="passwd" name="passwd" placeholder="Tu contraseña" required>
+
+            <button type="submit" id="btnLogin">Entrar</button>
+        </form>
+
+        <p class="hint">
+            Ejemplo: <strong>admin@taller.com</strong> / Pass: <strong>$2b$10$hashadmin123</strong>
+        </p>
+    </div>
+
+    <script>
+        // =============================================
+        // XMLHttpRequest ASÍNCRONO para enviar el login
+        // =============================================
+        document.getElementById('formLogin').addEventListener('submit', function (e) {
+            // Prevenir envío normal del formulario
+            e.preventDefault();
+
+            // Recoger valores del formulario
+            var login = document.getElementById('login').value;
+            var passwd = document.getElementById('passwd').value;
+            var mensaje = document.getElementById('mensaje');
+            var btn = document.getElementById('btnLogin');
+
+            // Deshabilitar botón mientras se envía
+            btn.disabled = true;
+            btn.textContent = 'Entrando...';
+
+            // Crear XMLHttpRequest
+            var xhr = new XMLHttpRequest();
+
+            // Configurar petición asíncrona POST a login.php
+            xhr.open('POST', 'login.php', true);
+
+            // Cabecera para enviar datos como formulario
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+            // Callback cuando la petición termine
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {  // Petición completada
+                    btn.disabled = false;
+                    btn.textContent = 'Entrar';
+
+                    if (xhr.status === 200) {
+                        // Parsear respuesta JSON del servidor
+                        var respuesta = JSON.parse(xhr.responseText);
+
+                        if (respuesta.ok) {
+                            // Login correcto → mostrar mensaje y redirigir
+                            mensaje.style.display = 'block';
+                            mensaje.className = 'mensaje exito';
+                            mensaje.textContent = '✅ ' + respuesta.mensaje + ' — Bienvenido ' + respuesta.nombre;
+
+                            // Redirigir a home.php después de 1 segundo
+                            setTimeout(function () {
+                                window.location.href = 'home.php';
+                            }, 1000);
+                        } else {
+                            // Login incorrecto → mostrar error
+                            mensaje.style.display = 'block';
+                            mensaje.className = 'mensaje error';
+                            mensaje.textContent = '❌ ' + respuesta.mensaje;
+                        }
+                    } else {
+                        // Error de servidor
+                        mensaje.style.display = 'block';
+                        mensaje.className = 'mensaje error';
+                        mensaje.textContent = '❌ Error de conexión con el servidor';
+                    }
+                }
+            };
+
+            // Enviar datos como POST
+            var datos = 'login=' + encodeURIComponent(login) + '&passwd=' + encodeURIComponent(passwd);
+            xhr.send(datos);
+        });
+    </script>
+
+</body>
+
+</html>
